@@ -136,8 +136,10 @@ const XT = (() => {
 
   /* "Vector": the brand guide avatar. Two chevrons from the brand motif inside a ring. */
   function avatar(state = 'idle', size = 44) {
-    const back = chev(18, 22, 20, 'none').replace('<path ', `<path stroke="${C.sky}" stroke-width="1.6" vector-effect="non-scaling-stroke" `);
-    return `<svg class="vx" data-state="${state}" viewBox="0 0 44 44" width="${size}" height="${size}" aria-hidden="true"><circle class="vx-ring" cx="22" cy="22" r="20.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".35"/><g class="vx-back">${back}</g><g class="vx-front">${chev(25, 22, 20, C.copper)}</g></svg>`;
+    /* "Vector" v3: a machined dial with the brand chevron raised in pegs, the same pegs as
+       the hero sculpture. A rendered 64-frame loop: the pegs ripple, and the copper light
+       on the rim shows the guide is awake. State only changes how fast the dial runs. */
+    return `<span class="vx" data-state="${state}" style="width:${size}px;height:${size}px" aria-hidden="true"><i></i></span>`;
   }
 
   return { C, CHEV, chev, wrap, burst, field, bars, ramp, halftone, supergraphic, slip, arcs, avatar };

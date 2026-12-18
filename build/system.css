@@ -1,0 +1,109 @@
+/* XTGlobal system: one grid, one spacing scale, one set of textures, shared by every page.
+   Loaded last. */
+:root{
+  --edge:max(clamp(20px,5vw,72px),calc((100vw - 1600px)/2));   /* every section starts and ends on this line */
+  --in:calc(var(--edge) - 10px);                               /* the same line, inside panels that sit 10px in */
+  --sec:clamp(72px,8.4vw,144px);--gap:clamp(24px,3.2vw,56px);--head:clamp(36px,4.2vw,64px);
+  --line1:#DEDEE6;--muted:#55546A;--on-dark:#CFCCE0;
+}
+html{overflow-x:clip}
+
+/* ---------- grid ---------- */
+.wrap,.allies-in{max-width:none;padding-inline:var(--edge)}
+.px-open .shell .hero,.film-h,.film-b{--pad:var(--in)}
+.px-open .shell .hero{padding-inline:var(--in)}
+.px-on:not(.px-still) .px-figs li{left:var(--in)}
+.film-h,.film-b{left:var(--in);right:var(--in)}
+.gcc.v3>.wrap,.circ>.wrap{padding-inline:var(--in)}
+.cta.v3{margin:0 10px;padding:var(--sec) var(--in)}
+.v3.sec{padding-block:var(--sec)}.v3.pt0{padding-top:0}
+.circ,.invs{padding-block:var(--sec)}.gcfg{padding-block:clamp(64px,7vw,112px)}
+.allies{padding-block:clamp(56px,6.4vw,104px) clamp(32px,3.4vw,56px)}
+.vh{margin-bottom:var(--head);gap:20px}.vh h2,.circ h2,.invs h2,.ga-l h2{max-width:17ch}
+h2{font-size:clamp(34px,4vw,66px);line-height:1.05}
+.vh p,.lead,.circ .lead,.invs .lead,.v3 .ga-l>p{font-size:clamp(18px,1.4vw,21px);line-height:1.5}
+.svcs,.circ-g,.invs-g,.v3 .rs,.v3 .g-ask{gap:var(--gap) clamp(32px,6vw,112px)}
+
+/* ---------- brand texture behind the light sections: the moulded peg wall, catching light from the top right ---------- */
+.v3.sec{position:relative;isolation:isolate}
+.tx{position:absolute;z-index:-1;inset:0 0 auto auto;width:min(100%,1180px);height:min(760px,62vw);background:url(../assets/img/tex-light.jpg) 100% 0/cover;-webkit-mask:linear-gradient(90deg,transparent 12%,#000 70%),linear-gradient(0deg,transparent 4%,#000 60%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 12%,#000 70%),linear-gradient(0deg,transparent 4%,#000 60%);mask-composite:intersect;opacity:.75;pointer-events:none}
+.tx.b{background-position:100% 100%}
+
+/* ---------- hero ---------- */
+@media(min-width:900px){.hero-plate{filter:none}.px-open .shell.day .hero h1{font-size:clamp(44px,5.2vw,92px)}}
+@media(max-width:899px){.hero-plate{filter:none}}
+.px-open .shell.day .chip,.px-open .shell.day .hero p.lede,.px-figs p{color:#2B2940}
+
+/* ---------- clients ---------- */
+.allies-head{margin-bottom:32px;align-items:baseline}.allies-link{font-size:17px;border:0;font-weight:500}
+.allies .marq{margin-inline:calc(var(--edge)*-.2)}
+.ap{margin-top:40px;padding-top:28px;border-top:1px solid var(--line1);justify-content:space-between;font-size:17px;color:var(--muted)}.ap img{height:64px;width:auto;max-width:min(560px,100%);object-fit:contain}
+
+/* ---------- the walk-in ---------- */
+.walk{position:absolute;inset:0;overflow:hidden;visibility:hidden;background:#15142B}
+.walk img{max-width:none}
+.wk-out,.wk-door,.wk-face,.wk-in{position:absolute;left:0;top:0;width:1536px;height:1024px;transform-origin:0 0}
+.wk-open{position:absolute;left:485px;top:388px;width:570px;height:378px;overflow:hidden;background:#1a1410}
+.wk-l,.wk-r{position:absolute;top:0;bottom:0;width:285px;background:url(../assets/img/gcc-door.jpg) no-repeat;background-size:1536px 1024px}
+.wk-l{left:0;background-position:-485px -388px;box-shadow:6px 0 14px -6px rgba(10,8,16,.55)}.wk-r{left:285px;background-position:-770px -388px;box-shadow:-6px 0 14px -6px rgba(10,8,16,.55)}
+.film-on .film{height:calc(100svh + 330vh)}
+.film-s{z-index:1}.film-h,.film-b{z-index:2}
+
+/* ---------- Vector ---------- */
+.vx,.asst .ah .vx,.dock .vx,.vbar-av .vx,.vnav .vx{display:block;position:relative;flex:none;border-radius:50%;filter:drop-shadow(0 4px 8px rgba(14,13,28,.28))}
+.vx i{position:absolute;inset:0;background:url(../assets/img/vector-loop.webp) 0 0/800% 800%;animation:vxx .5s steps(8,jump-none) infinite,vxy 4s steps(8,jump-none) infinite}
+.vx[data-state=listening] i{animation-duration:.3s,2.4s}.vx[data-state=speaking] i{animation-duration:.22s,1.76s}.vx[data-state=thinking] i{animation-duration:.14s,1.12s}
+@keyframes vxx{to{background-position-x:100%}}@keyframes vxy{to{background-position-y:100%}}
+@media(prefers-reduced-motion:reduce){.vx i{animation:none!important;background:url(../assets/img/vector-mark.webp) center/100%}}
+.vnav{background:none!important;box-shadow:none!important;border:0!important;width:52px;height:52px;padding:0;overflow:visible}.vnav .vx{width:52px!important;height:52px!important}.vnav .livedot{display:none}
+.vbar-av{background:none!important;border:0!important;width:50px!important;height:50px!important;display:grid;place-items:center}.vbar-av .vx{width:50px!important;height:50px!important}
+.dock .vx,.asst .ah .vx{width:52px!important;height:52px!important}
+.v3 .vav{width:148px;height:148px;margin:0 0 4px -8px}.v3 .vav::before,.v3 .vav::after{display:none}.v3 .vav .vx{width:148px!important;height:148px!important;filter:drop-shadow(0 22px 34px rgba(0,0,0,.5))}
+@media(max-width:560px){.v3 .vav,.v3 .vav .vx{width:112px!important;height:112px!important}}
+.v3 .g-ask{padding:clamp(32px,5vw,88px)}
+
+/* ---------- footer ---------- */
+.foot{margin:10px;padding:0;background:#100F20;border-radius:32px;color:var(--on-dark)}
+.foot{position:relative;isolation:isolate;overflow:hidden}.foot .texbg{position:absolute;inset:0 0 auto 0;width:100%;object-fit:cover;z-index:-1;object-position:100% 0;opacity:.85;height:min(620px,46vw);-webkit-mask:linear-gradient(90deg,transparent 46%,#000 88%),linear-gradient(0deg,transparent,#000 70%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 46%,#000 88%),linear-gradient(0deg,transparent,#000 70%);mask-composite:intersect}
+.ft{padding:clamp(56px,6.4vw,104px) var(--in) 28px;position:relative}
+.ft-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--gap) clamp(32px,6vw,112px);align-items:start}
+.foot .ft-say{font-size:clamp(25px,2.5vw,42px)!important;line-height:1.18;font-weight:500;font-stretch:108%;letter-spacing:-.018em;color:#fff;max-width:23ch;margin:0;text-wrap:balance}
+.ft-touch{display:grid;justify-items:start;gap:4px}.foot .ft-touch a{font-size:clamp(20px,1.7vw,27px)!important;font-weight:500;color:#fff;padding:2px 0;font-variant-numeric:tabular-nums}
+.foot .news{width:100%;max-width:440px;margin-top:22px;height:58px;padding:5px 5px 5px 22px;background:#fff;border:0;align-items:center}.foot .news input{color:var(--ink);font-size:16px;height:100%}.foot .news input::placeholder{color:#6B6980}.foot .news button{height:48px;padding:0 22px;background:var(--ink);color:#fff;font-size:16px;font-weight:500}.foot .news button:hover{background:#2A2857}
+.ft-off{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin:clamp(48px,5.4vw,88px) 0 0;padding:0}
+.ft-off li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;border-top:1px solid rgba(255,255,255,.24);padding-top:18px;align-items:baseline}
+.ft-off b{font-size:19px;font-weight:500;color:#fff}.ft-off time{grid-column:2;grid-row:1;font-size:19px;font-weight:500;color:#fff;font-variant-numeric:tabular-nums}.ft-off span{font-size:16px}.ft-off small{grid-column:2;grid-row:2;font-size:16px;text-align:right}.ft-off .on small{color:#FF9A68}
+.ft-nav{display:grid;grid-template-columns:1.5fr 1.1fr 1fr 1fr;gap:40px var(--gap);margin-top:clamp(48px,5.4vw,88px)}
+.ft-nav h3{font-size:16px;font-weight:500;letter-spacing:0;font-stretch:100%;color:#A5A2BE;margin:0 0 12px}.foot .ft-nav a{display:block;width:fit-content;padding:6px 0;font-size:17px!important;line-height:1.35;color:#F1EFFA}.foot a:hover{color:#C9C1F4!important}
+.ft-mark{display:block;margin-top:clamp(56px,7vw,120px);padding:0!important}.ft-mark img{display:block;width:100%;height:auto}
+.ft-legal{display:flex;justify-content:space-between;gap:10px 32px;flex-wrap:wrap;margin-top:clamp(28px,3vw,48px);font-size:15px}.foot .ft-legal a{display:inline-block;font-size:15px!important;color:inherit;margin-left:24px;padding:0}.ft-legal span:last-child a:first-child{margin-left:0}
+@media(max-width:899px){
+  .foot{margin:8px;border-radius:26px}.foot .texbg{height:300px;object-position:100% 0;opacity:.6}
+  .ft-top,.ft-off{grid-template-columns:minmax(0,1fr)}.ft-off{gap:20px}.ft-nav{grid-template-columns:1fr 1fr;gap:36px 20px}.foot .ft-nav a{font-size:16px!important}
+  .ft{padding-bottom:88px}
+  .tx{width:100%;height:420px;opacity:.5}
+  .ap{align-items:flex-start;border-top:1px solid var(--line1)}
+  .film-on .film{height:calc(100svh + 280vh)}
+  .cta.v3{margin:0 8px}
+}
+/* the lit ceiling needs a little more shade behind the headline than the dusk sky does */
+.film-s::after{content:"";position:absolute;inset:0;opacity:var(--in-shade,0);background:linear-gradient(180deg,rgba(16,15,32,.5),rgba(16,15,32,.3) 26%,transparent 46%)}
+
+/* Ask Vector is a full panel, like Circulus, the planner and the contact section */
+.v3 .wrap>.g-ask,.v3.wrap>.g-ask{margin-inline:calc(10px - var(--edge));padding:var(--sec) var(--in);border-radius:32px}
+.px-on:not(.px-still) .px-figs h2{max-width:10ch;text-wrap:balance}
+/* the dock steps aside where the page already offers a way to talk */
+.dock.away{transform:translateY(160%)!important;pointer-events:none}
+@media(max-width:899px){.v3 .wrap>.g-ask,.v3.wrap>.g-ask{margin-inline:calc(8px - var(--edge));padding-inline:calc(var(--edge) - 8px);border-radius:26px}.px-on:not(.px-still) .px-figs h2{max-width:none}}
+
+/* investors: a panel on the shared 10px frame, not a hard-edged stripe */
+.invs{margin-inline:10px;border-radius:32px}.invs>.wrap{padding-inline:var(--in)}
+@media(max-width:899px){.invs{margin-inline:8px;border-radius:26px}}
+/* GCC page on the same grid */
+.gx-wrap{max-width:none;padding-inline:var(--edge)}.gx-hero .gx-wrap,.foot .gx-wrap{padding-inline:var(--in)}
+.pod .ph{position:static;width:auto;height:auto;inset:auto}
+.gx-head h2 em,.gx-head.dk h2 em,.gx-hero h1 em,.shead h2 .soft,.gx-cta h2 .soft,.gx-cta-in h2 .soft{color:inherit!important;font-style:normal}
+.gx-hero h1{font-size:clamp(40px,5.2vw,92px);line-height:1.02;letter-spacing:-.022em;max-width:15ch}
+.gx-hero>.shade{background:linear-gradient(90deg,rgba(15,14,31,.9) 0%,rgba(15,14,31,.66) 38%,rgba(21,20,43,.06) 74%),linear-gradient(0deg,rgba(15,14,31,.88),transparent 44%)}
+.gx-hero>.pat,.gx-campus>.pat{display:none}
+@media(max-width:899px){.gx-hero>.shade{background:linear-gradient(0deg,rgba(15,14,31,.94) 22%,rgba(15,14,31,.62) 62%,rgba(15,14,31,.4))}}

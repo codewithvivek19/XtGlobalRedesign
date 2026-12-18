@@ -136,17 +136,29 @@ const XT = (() => {
 
   /* "Vector": the brand guide avatar. Two chevrons from the brand motif inside a ring. */
   function avatar(state = 'idle', size = 44) {
-    /* "Vector" v2: two brand chevrons inside an orbit. The violet outline is what
-       XTGlobal knows, the copper chevron is the answer moving toward you, and the
-       copper signal arc on the orbit shows what the guide is doing right now. */
-    const back = chev(27, 32, 30, 'none').replace('<path ', `<path stroke="${C.sky}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round" `);
-    return `<svg class="vx" data-state="${state}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">`
-      + `<circle class="vx-track" cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".18"/>`
-      + `<circle class="vx-arc" cx="32" cy="32" r="29" fill="none" stroke="${C.copper}" stroke-width="2.4" stroke-linecap="round" pathLength="100" stroke-dasharray="20 80"/>`
-      + `<circle class="vx-dot" cx="32" cy="3" r="2.2" fill="${C.copper}"/>`
-      + `<g class="vx-back">${back}</g><g class="vx-front">${chev(37, 32, 30, C.copper)}</g></svg>`;
+    /* "Vector" v3: a machined dial with the brand chevron raised in pegs, the same pegs as
+       the hero sculpture. A rendered 64-frame loop: the pegs ripple, and the copper light
+       on the rim shows the guide is awake. State only changes how fast the dial runs. */
+    return `<span class="vx" data-state="${state}" style="width:${size}px;height:${size}px" aria-hidden="true"><i></i></span>`;
   }
 
   return { C, CHEV, chev, wrap, burst, field, bars, ramp, halftone, supergraphic, slip, arcs, avatar };
 })();
 if (typeof module !== 'undefined') module.exports = XT;
+/* Footer: the real time in each office, and whether people are at their desks (9 to 18, weekdays). */
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
+  const els = [...document.querySelectorAll('[data-tz]')]; if (!els.length) return;
+  const tick = () => els.forEach(e => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: e.dataset.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    const on = !/Sat|Sun/.test(p.weekday) && +p.hour >= 9 && +p.hour < 18;
+    e.querySelector('time').textContent = `${p.hour}:${p.minute}`; e.querySelector('small').textContent = on ? 'At work now' : 'Outside working hours'; e.classList.toggle('on', on);
+  });
+  tick(); setInterval(tick, 20000);
+});
+
+/* The guide's dock hides while the contact form or the footer is on screen. */
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
+  const d = document.getElementById('dock'); if (!d) return; const seen = new Set();
+  const io = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); d.classList.toggle('away', seen.size > 0); });
+  document.querySelectorAll('#contact,.cta,.foot').forEach(e => io.observe(e));
+});
