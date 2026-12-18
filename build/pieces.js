@@ -55,7 +55,7 @@
     }
   }
   const FONT = 'Archivo,system-ui,sans-serif', word = s => halftone(c => { c.font = `600 310px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, 450, 215); });
-  const C = { hi: new T.Color('#CBBEFF'), vio: new T.Color('#6E4BFF'), deep: new T.Color('#4527D6'), ink: new T.Color('#1C1B33'), ink2: new T.Color('#34325A') }, tmp = new T.Color();
+  const C = { hi: new T.Color('#CBBEFF'), vio: new T.Color('#6E4BFF'), deep: new T.Color('#4527D6'), ink: new T.Color('#1C1B33'), ink2: new T.Color('#34325A') }, tmp = new T.Color(), glow = C.hi.toArray();
   function formation(v, fitW, fitH, mark) {
     const k = Math.min(fitW / v.w, fitH / v.h), cells = v.cells.map(c => c.slice()), n = cells.length;
     for (let i = n; i < N; i++) { const c = cells[Math.floor(rnd(i) * n)]; cells.push([c[0], c[1], c[2] * .9, 1]); }       // spare pegs stand directly behind
@@ -70,7 +70,7 @@
     return { p, s, c, dia, w: v.w * k, h: v.h * k };
   }
 
-  let W = 1, H = 1, F = null, shapes = null, cx = 0, narrow = false;
+  let W = 1, H = 1, F = null, loose = null, shapes = null, cx = 0, narrow = false;
   function layout() {
     W = cv.clientWidth; H = cv.clientHeight; narrow = W < 900;
     R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(W, H, false); cam.aspect = W / H;
@@ -81,18 +81,21 @@
     cam.position.set(0, EYE, DIST); cam.rotation.set(0, 0, 0); cam.updateMatrixWorld();
     const m = H / (2 * tan * DIST), vw = W / m, under0 = horizon + EYE * m, inner = $('.hero-inner', open) || $('.hero', open), hero = $('.hero', open);
     // keep the sculpture on the floor: if the crop pushes the contact line off screen, step it back
-    stand.position.z = 0; let depth = 0; const limit = H * (narrow ? .93 : .91); if (under0 > limit) depth = DIST * ((under0 - horizon) / Math.max(30, limit - horizon) - 1);
+    stand.position.z = 0; let depth = 0; const limit = H - (narrow ? 112 : 128) - Math.max(0, H + 10 - innerHeight); if (under0 > limit) depth = DIST * ((under0 - horizon) / Math.max(30, limit - horizon) - 1);
     const s = (DIST + depth) / DIST, M = m / s, VW = W / M;
     cx = narrow ? 0 : VW * .225; const topPx = narrow ? hero.offsetTop + inner.offsetTop + inner.offsetHeight + 18 : Math.max(120, H * .16), base = horizon + EYE * M, room = (base - topPx) / M;
     stand.position.set(cx, 0, -depth); under.position.copy(stand.position); stand.userData.z = -depth; sun.target.position.copy(stand.position); sun.position.set(cx - 5, 8.5, 4.2 - depth);
     if (!shapes) shapes = [halftone(c => { c.translate(330, 19); c.fill(CHEV); }), ...['25+', '200+', '700+', '$50M'].map(word)];
     const fw = narrow ? VW * .84 : VW * .46;
     F = [formation(shapes[0], fw * .8, Math.max(.8, room), true), ...[1, 2, 3, 4].map(i => formation(shapes[i], fw, Math.min(room, narrow ? 1.7 : 2.3), i === 3))];
+    // where every piece lies before the sculpture is built: loose on the lobby floor
+    loose = new Float32Array(N * 3); const sp = narrow ? VW * .5 : VW * .3;
+    for (let i = 0; i < N; i++) { const a = rnd(i + 41) * Math.PI * 2, d = Math.sqrt(rnd(i + 77)); loose[i * 3] = Math.cos(a) * d * sp; loose[i * 3 + 1] = F[0].s[i] * .5; loose[i * 3 + 2] = Math.sin(a) * d * (narrow ? .7 : 1.15) + .1; }
   }
 
   /* ---------- state ---------- */
-  const STEPS = 4, push = new Float32Array(N), vel = new Float32Array(N), m4 = new T.Matrix4(), q = new T.Quaternion(), v1 = new T.Vector3(), v2 = new T.Vector3(), hit = new T.Vector3(), ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 0, 1), 0), AX = [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0)];
-  const ptr = { x: 0, y: 0, on: false }; let shown = 0, lastS = 0, moved = 0, yaw = 0, want = 0, drag = null, t0 = 0, last = 0, seen = true;
+  const STEPS = 4, BUILD = 2.9, push = new Float32Array(N), vel = new Float32Array(N), m4 = new T.Matrix4(), q = new T.Quaternion(), v1 = new T.Vector3(), v2 = new T.Vector3(), hit = new T.Vector3(), ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 0, 1), 0), AX = [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0)];
+  const ptr = { x: 0, y: 0, on: false }; let shown = 0, lastS = 0, moved = 0, yaw = 0, want = 0, drag = null, t0 = 0, last = 0, seen = true, met = false, shock = null, idle0 = 0;
   function draw(now) {
     const t = now / 1000, dt = clamp(t - last, .001, .05); last = t; if (!t0) t0 = t;
     const track = open.getBoundingClientRect(), run = Math.max(1, track.height - innerHeight), s = still ? 0 : clamp(-track.top / run) * (STEPS + .25);
@@ -100,29 +103,48 @@
     // a scene changes quickly and then rests; letting go half way completes it
     const seg = Math.min(STEPS - 1, Math.floor(s)); let goal = s >= STEPS ? STEPS : seg + ss(.12, .62, s - seg); const idle = t - moved > .22; if (idle) goal = Math.round(goal);
     shown += (goal - shown) * (still ? 1 : 1 - Math.pow(idle ? .012 : .0002, dt)); if (Math.abs(goal - shown) < .0006) shown = goal;
-    const k = Math.min(STEPS - 1, Math.floor(shown)), f = shown - k, a = F[k], b = F[k + 1], near = Math.round(shown), intro = still ? 1 : clamp((t - t0) / 1.7);
+    // nobody has scrolled yet: every few seconds the pieces start to rebuild, then think better of it
+    if (s > .03) met = true; if (t - t0 < BUILD || ptr.on && hit.x < 90 && Math.abs(hit.x) < F[0].w) idle0 = t;
+    const w = (t - idle0) % 6.5 - 1.5, tease = !still && !met && shown < .02 && w > 0 && w < 2.2 ? .4 * Math.pow(Math.sin(w / 2.2 * Math.PI), 1.5) : 0, at = shown + tease;
+    const k = Math.min(STEPS - 1, Math.floor(at)), f = at - k, a = F[k], b = F[k + 1], near = Math.round(shown), intro = still ? 1 : clamp((t - t0 - .35) / (BUILD - .35));
     figs.forEach((l, i) => l.classList.toggle('on', near === i + 1 && Math.abs(shown - near) < .34)); header.classList.toggle('px-away', shown > .42);
     header.style.setProperty('--go', ss(0, 1, shown).toFixed(3));
     yaw += (want - yaw) * (1 - Math.pow(.003, dt)); if (!drag) want *= Math.pow(.2, dt);
     const ry = yaw + (ptr.on ? ptr.x * .13 : 0) + (near === 0 ? -.2 * (1 - clamp(shown)) : 0); stand.rotation.y = under.rotation.y = ry; stand.updateMatrixWorld();
     if (ptr.on) { ray.setFromCamera(ptr, cam); ray.ray.applyMatrix4(m4.copy(stand.matrixWorld).invert()); if (!ray.ray.intersectPlane(plane, hit)) hit.set(99, 0, 0); } else hit.set(99, 0, 0);
     for (let i = 0; i < N; i++) {
-      const j = i * 3, d = (i / N * .7 + rnd(i + 3) * .3) * .45, e = ss(d, d + .55, f), arc = Math.sin(e * Math.PI), r = rnd(i + 17), g = intro < 1 ? (x => 1 - Math.pow(1 - x, 4))(clamp((intro - (i / N * .5 + r * .12)) / .38)) : 1;
-      const x = mix(a.p[j], b.p[j], e), y = mix(a.p[j + 1], b.p[j + 1], e) * g + arc * (r * .5), z = mix(a.p[j + 2], b.p[j + 2], e) + arc * (.35 + r * .9), dd = Math.hypot(x - hit.x, y - hit.y), dia = mix(a.s[i], b.s[i], e);
-      // like a pin board: the pointer presses pegs back, and they return
-      const press = dd < .62 ? -Math.pow(1 - dd / .62, 2) * .42 : 0; vel[i] += (press - push[i]) * 120 * dt; vel[i] *= Math.pow(.0004, dt); push[i] += vel[i] * dt;
+      const j = i * 3, d = (i / N * .7 + rnd(i + 3) * .3) * .45, e = ss(d, d + .55, f), arc = Math.sin(e * Math.PI), r = rnd(i + 17), g = intro < 1 ? ss(0, 1, (intro - (a.p[j + 1] / a.h * .34 + r * .2)) / .46) : 1, hop = Math.sin(g * Math.PI);
+      let x = mix(a.p[j], b.p[j], e), y = mix(a.p[j + 1], b.p[j + 1], e) + arc * (r * .5), z = mix(a.p[j + 2], b.p[j + 2], e) + arc * (.35 + r * .9); if (g < 1) { x = mix(loose[j], x, g); y = mix(loose[j + 1], y, g) + hop * (.2 + r * .5); z = mix(loose[j + 2], z, g) + hop * .3; }
+      const dd = Math.hypot(x - hit.x, y - hit.y), dia = mix(a.s[i], b.s[i], e);
+      // the pieces notice you: they rise to meet the pointer, and a press sends a wave through all of them
+      const press = dd < .8 ? Math.pow(1 - dd / .8, 2) * .62 : 0; vel[i] += (press - push[i]) * 120 * dt; vel[i] *= Math.pow(.0004, dt); push[i] += vel[i] * dt;
+      let swell = 0; if (shock) { const u = ((t - shock.t) * 4.2 - Math.hypot(x - shock.x, y - shock.y)) / 1.1; if (u > 0 && u < 1) swell = Math.sin(u * Math.PI) * .85 * (1 - clamp((t - shock.t) / 1.5)); }
       const wave = still ? 0 : Math.sin(x * 1.7 + y * .9 - t * 1.1) * .022 * (1 - arc);
-      q.setFromAxisAngle(AX[i & 1], e * Math.PI); v1.set(x, y, z + push[i] + wave); v2.set(Math.max(.0004, dia * g), Math.max(.0004, dia * g), Math.max(.0004, mix(a.dia, b.dia, e) * 1.55 * g)); m4.compose(v1, q, v2); mesh.setMatrixAt(i, m4);
-      for (let c = 0; c < 3; c++) col.array[j + c] = mix(a.c[j + c], b.c[j + c], e);
+      q.setFromAxisAngle(AX[i & 1], e * Math.PI + (1 - g) * (1.2 + r * 5)); v1.set(x, y, z + push[i] + swell + wave); v2.set(dia, dia, mix(a.dia, b.dia, e) * 1.55); m4.compose(v1, q, v2); mesh.setMatrixAt(i, m4);
+      const lit = clamp(push[i] * 1.1 + swell * .9, 0, .75);
+      for (let c = 0; c < 3; c++) col.array[j + c] = mix(mix(a.c[j + c], b.c[j + c], e), glow[c], lit);
     }
+    if (shock && t - shock.t > 1.5) shock = null;
+    if (rail) { const on = clamp(Math.round(shown), 0, STEPS); rail.style.setProperty('--at', (shown / STEPS).toFixed(4)); if (on !== railOn) { railOn = on; tabs.forEach((b, i) => i === on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); } rail.classList.toggle('in', t - t0 > BUILD - .5); rail.classList.toggle('met', met); }
     mesh.instanceMatrix.needsUpdate = true; col.needsUpdate = true; R.render(scene, cam);
   }
 
   /* ---------- input ---------- */
+  let rail = null, tabs = [], railOn = -1;
   if (!still) {
+    // the figure rail: says what is about to happen, shows progress, and takes you straight to a figure
+    rail = document.createElement('div'); rail.className = 'px-rail'; rail.setAttribute('role', 'group'); rail.setAttribute('aria-label', 'XTGlobal in figures');
+    rail.innerHTML = '<p>Scroll to rebuild 700 pieces</p><div>' + ['Logo', '25+', '200+', '700+', '$50M'].map((x, i) => `<button type="button" aria-label="${i ? 'Show ' + x + ' ' + figs[i - 1].querySelector('h2').textContent : 'Show the XTGlobal chevron'}">${i ? x : '<svg viewBox="0 0 113 382" aria-hidden="true"><path d="M.344 0s112.343 168.172 112.343 190.56S0 382 0 382s77.833-52.415 135.352-100.275S229.2 190.56 229.2 190.56s-36.423-41.942-93.85-89.582S.344 0 .344 0z"/></svg>'}</button>`).join('') + '</div>';
+    header.append(rail); tabs = [...rail.querySelectorAll('button')]; rail.querySelector('svg').setAttribute('viewBox', '0 0 230 382');
+    tabs.forEach((b, i) => b.addEventListener('click', () => { const run = open.offsetHeight - innerHeight, y = i ? open.getBoundingClientRect().top + scrollY + run * (i + .02) / (STEPS + .25) : 0; (window.XTGlide || (v => scrollTo({ top: v, behavior: 'smooth' })))(y); }));
     header.addEventListener('pointermove', e => { const r = header.getBoundingClientRect(); if (e.pointerType === 'mouse' || drag) { ptr.x = (e.clientX - r.left) / r.width * 2 - 1; ptr.y = 1 - (e.clientY - r.top) / r.height * 2; ptr.on = true; } if (drag) want = clamp(drag.v + (e.clientX - drag.x) * .005, -.8, .8); });
     header.addEventListener('pointerleave', () => { if (!drag) ptr.on = false; });
     header.addEventListener('pointerdown', e => { if (e.button || e.target.closest('a,button,input,h1,p')) return; drag = { x: e.clientX, v: want }; header.setPointerCapture(e.pointerId); header.classList.add('px-grab'); if (e.pointerType === 'mouse') e.preventDefault(); });
+    let down = null; header.addEventListener('pointerdown', e => { down = e.target.closest('a,button,input') ? null : [e.clientX, e.clientY]; });
+    header.addEventListener('pointerup', e => {
+      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return; const b = header.getBoundingClientRect(); v1.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2, 0);
+      ray.setFromCamera(v1, cam); ray.ray.applyMatrix4(m4.copy(stand.matrixWorld).invert()); if (ray.ray.intersectPlane(plane, v2) && Math.abs(v2.x) < F[0].w * 2) shock = { x: v2.x, y: v2.y, t: last };
+    });
     const end = e => { drag = null; header.classList.remove('px-grab'); if (e.type === 'pointercancel' || e.pointerType !== 'mouse') ptr.on = false; }; header.addEventListener('pointerup', end); header.addEventListener('pointercancel', end);
   }
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('px-on'); });

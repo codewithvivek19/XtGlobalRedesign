@@ -162,3 +162,23 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   const io = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); d.classList.toggle('away', seen.size > 0); });
   document.querySelectorAll('#contact,.cta,.foot').forEach(e => io.observe(e));
 });
+
+/* Footer ribbon: the hero's pieces again, small, with the chevron always moving forward. They rise to the pointer. */
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('.ft-rib'); if (!cv) return; const g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, ROWS = 7;
+  const peg = (a, b, c) => { const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), q = x.createRadialGradient(24, 20, 2, 32, 32, 31); q.addColorStop(0, a); q.addColorStop(.45, b); q.addColorStop(1, c); x.fillStyle = q; x.beginPath(); x.arc(32, 32, 31, 0, 7); x.fill(); return s; };
+  const dim = peg('#4A4770', '#2C2A4A', '#1B1A33'), lit = peg('#E4DCFF', '#8A6BFF', '#4527D6'); let W = 0, H = 0, mx = -1e4, my = 0, seen = false, raf = 0, heat = null, cols = 0, p = 0;
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); cols = Math.round(W / (H / ROWS)); p = W / cols; heat = new Float32Array(cols * ROWS); if (still || !raf) draw(0); };
+  function draw(n) {
+    g.clearRect(0, 0, W, H); const gap = Math.max(16, Math.round(cols / 4)), go = n / 1000 * 3.2;
+    for (let i = 0; i < cols; i++) for (let j = 0; j < ROWS; j++) {
+      const x = (i + .5) * p, y = (j + .5) * H / ROWS, k = i * ROWS + j, v = ((i + Math.abs(j - 3) * 1.25 - go) % gap + gap) % gap, band = Math.max(0, 1 - Math.abs(v - 3) / 2.6);
+      const near = Math.max(0, 1 - Math.hypot(x - mx, y - my) / 90); heat[k] += (near - heat[k]) * .14; const a = Math.min(1, band + heat[k]), r = p * (.17 + .27 * a);
+      g.globalAlpha = 1; g.drawImage(dim, x - r, y - r, r * 2, r * 2); if (a > .02) { g.globalAlpha = a; g.drawImage(lit, x - r, y - r, r * 2, r * 2); }
+    }
+  }
+  const loop = n => { draw(n); raf = seen ? requestAnimationFrame(loop) : 0; };
+  new ResizeObserver(size).observe(cv); if (still) return;
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) raf = requestAnimationFrame(loop); }).observe(cv);
+  cv.addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; }); cv.addEventListener('pointerleave', () => { mx = -1e4; });
+});

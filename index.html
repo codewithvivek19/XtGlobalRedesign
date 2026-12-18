@@ -263,7 +263,8 @@
   <img class="texbg" src="assets/img/tex-dark.jpg" alt="" loading="lazy" decoding="async">
   <div class="ft">
     <div class="ft-top">
-      <p class="ft-say">Technology consulting, managed services and offshore delivery for enterprises that cannot afford to guess.</p>
+      <div><a class="ft-logo" href="#top" aria-label="XTGlobal home"><img src="assets/logos/xtglobal-wordmark.svg" alt="XTGlobal" width="971" height="296" loading="lazy"></a>
+      <p class="ft-say">Technology consulting, managed services and offshore delivery for enterprises that cannot afford to guess.</p></div>
       <div class="ft-touch">
         <a class="ft-tel" href="tel:+19727551800">+1 972.755.1800</a>
         <a class="ft-mail" href="mailto:info@xtglobal.com">info@xtglobal.com</a>
@@ -281,7 +282,7 @@
       <div><h3>Products</h3><a href="#circulus">Circulus</a><a href="#circulus">Network Objects</a></div>
       <div><h3>Company</h3><a href="#results">Client Results</a><a href="#insights">Case Studies</a><a href="#investors">Investors</a><a href="#trust">Certifications</a><a href="#contact">Contact</a></div>
     </nav>
-    <a class="ft-mark" href="#top" aria-label="XTGlobal home"><img src="assets/logos/xtglobal-wordmark.svg" alt="XTGlobal" width="971" height="296" loading="lazy"></a>
+    <canvas class="ft-rib" aria-hidden="true"></canvas>
     <div class="ft-legal"><span>© 2026 XTGlobal Inc. All rights reserved.</span><span><a href="#">Privacy</a><a href="#">Cookie Settings</a><a href="#">Accessibility</a></span></div>
   </div>
 </footer>
@@ -488,6 +489,7 @@ new IntersectionObserver(([e])=>{if(!dismissed&&!A.classList.contains('open'))$(
     lenis = new Lenis({ lerp: .09, smoothWheel: true, wheelMultiplier: 1 });
     lenis.on('scroll', e => { vel = e.velocity || 0; });
   }
+  window.XTGlide = y => lenis ? lenis.scrollTo(y, { duration: 1.4 }) : window.scrollTo({ top: y, behavior: 'smooth' });
   window.XTScroll = y => lenis ? lenis.scrollTo(y, { immediate: true }) : window.scrollTo(0, y);
   const pinned = document.documentElement.classList.contains('px-on');
   const scrollTo = (t) => lenis ? lenis.scrollTo(t, { offset: -96, duration: 1.4 }) : t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
