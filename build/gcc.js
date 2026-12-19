@@ -25,8 +25,8 @@ function openA(q) { lf = document.activeElement; A.classList.add('open'); A.setA
   if (!log.children.length) say('Ask me anything about GCC-as-a-Service. I answer only from XTGlobal pages and show where each answer came from.', []);
   setTimeout(() => $('#aq').focus(), 80); if (q) ask(q); }
 function closeA() { A.classList.remove('open'); A.setAttribute('aria-hidden', 'true'); $('#scrim').classList.remove('open'); setVx('idle'); lf && lf.focus(); }
-function say(t, c) { const m = document.createElement('div'); m.className = 'msg a'; m.innerHTML = '<span class="tg">Vector · machine generated</span><span class="tx"></span>'; log.appendChild(m);
-  const tx = $('.tx', m), w = t.split(' '); let i = 0;
+function say(t, c) { const m = document.createElement('div'); m.className = 'msg a'; m.innerHTML = '<span class="tg">Vector · machine generated</span><span class="mt"></span>'; log.appendChild(m);
+  const tx = $('.mt', m), w = t.split(' '); let i = 0;
   const done = () => { tx.textContent = t; if (c.length) { const d = document.createElement('div'); d.className = 'cites'; d.innerHTML = c.map((s, n) => `<a class="cite" href="#"><i>${n + 1}</i>${s}</a>`).join(''); m.appendChild(d); } setVx('idle'); $('#ast').textContent = 'Ready'; log.scrollTop = log.scrollHeight; };
   if (reduce) return done(); setVx('speaking'); $('#ast').textContent = 'Answering';
   const iv = setInterval(() => { tx.textContent = w.slice(0, ++i).join(' '); log.scrollTop = log.scrollHeight; if (i >= w.length) { clearInterval(iv); done(); } }, 26); }
