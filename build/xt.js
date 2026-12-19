@@ -156,11 +156,11 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   tick(); setInterval(tick, 20000);
 });
 
-/* The guide's dock hides while the contact form or the footer is on screen. */
+/* The guide's dock hides while the planner, the contact form or the footer is on screen. */
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
   const d = document.getElementById('dock'); if (!d) return; const seen = new Set();
   const io = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); d.classList.toggle('away', seen.size > 0); });
-  document.querySelectorAll('#contact,.cta,.foot').forEach(e => io.observe(e));
+  document.querySelectorAll('#contact,.cta,.foot,#planner').forEach(e => io.observe(e));
 });
 
 /* Footer ribbon: the hero's pieces again, small, with the chevron always moving forward. They rise to the pointer. */
@@ -182,3 +182,50 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) raf = requestAnimationFrame(loop); }).observe(cv);
   cv.addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; }); cv.addEventListener('pointerleave', () => { mx = -1e4; });
 });
+
+/* Plan Your Center: shared by the home and GCC pages. Every person on the team is one of the hero's pegs. */
+(() => {
+  const root = document.getElementById('planner'); if (!root) return;
+  const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const MIX = { innovation: [['Product Engineers', .5], ['Data & AI', .25], ['Quality Engineering', .15], ['Pod Lead & Architect', .1]], operational: [['Application Support', .45], ['Infrastructure & SRE', .25], ['Service Desk', .2], ['Delivery Lead', .1]], hybrid: [['Product Engineers', .35], ['Run & Support', .3], ['Data & Quality', .25], ['Pod Lead & Architect', .1]] };
+  const ABOUT = { innovation: 'Product engineers, data and AI specialists building what is new.', operational: 'Run teams for applications, infrastructure and finance operations.', hybrid: 'Build and run in one team, under one governance model.' };
+  const st = window.XTPod = { pod: 'hybrid', size: 24, loc: 'Visakhapatnam' }, leg = $('#leg'), cv = $('.pl-cv'), g = cv.getContext('2d'), size = $('#size');
+  leg.innerHTML = '<li><i></i><b></b><span></span></li>'.repeat(4); const cells = $$('#leg li');
+  const MAX = 60, pegs = Array.from({ length: MAX }, (_, i) => ({ x: 0, y: 0, vx: 0, vy: 0, a: 0, c: 0, from: 0, mix: 1, on: false, wait: 0, i })); let W = 0, H = 0, D = 20, seen = false, raf = 0, last = 0, mx = -1e4, my = 0, born = false;
+  const art = ([a, b, c]) => { const s = document.createElement('canvas'); s.width = s.height = 96; const x = s.getContext('2d'), q = x.createRadialGradient(34, 28, 3, 48, 48, 46); q.addColorStop(0, a); q.addColorStop(.45, b); q.addColorStop(1, c); x.fillStyle = q; x.beginPath(); x.arc(48, 48, 46, 0, 7); x.fill(); return s; };
+  const ART = [['#B9A6FF', '#6E4BFF', '#4527D6'], ['#6A6790', '#2A2848', '#15142B'], ['#E9E4FF', '#B3A4F7', '#8F7CEB'], ['#D6D4E2', '#8E8BA6', '#676480']].map(art);
+  const shade = (() => { const s = document.createElement('canvas'); s.width = s.height = 96; const x = s.getContext('2d'), q = x.createRadialGradient(48, 48, 10, 48, 48, 48); q.addColorStop(0, 'rgba(21,20,43,.34)'); q.addColorStop(1, 'rgba(21,20,43,0)'); x.fillStyle = q; x.fillRect(0, 0, 96, 96); return s; })();
+  function place() {
+    const d = Math.min(devicePixelRatio || 1, 2), b = cv.getBoundingClientRect(); W = b.width; H = b.height; if (!W) return; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    let n = 0; cells.forEach((li, r) => { const k = li.firstElementChild.getBoundingClientRect(), x0 = k.left - b.left, y1 = k.bottom - b.top, per = 5; D = Math.min(k.width / per, k.height / 6);
+      for (let j = 0; j < st.rows[r][1]; j++, n++) { const p = pegs[n]; p.tx = x0 + (j % per + .5) * D; p.ty = y1 - (Math.floor(j / per) + .5) * D; if (p.c !== r) { p.from = p.c; p.c = r; p.mix = 0; } if (!p.on) { p.on = true; p.x = p.tx; p.y = p.ty - 70 - (n % 7) * 12; p.vx = p.vy = p.a = 0; p.wait = born ? 0 : n * .016; } } });
+    for (; n < MAX; n++) pegs[n].on = false;
+    if (still) { pegs.forEach(p => { p.x = p.tx; p.y = p.ty; p.a = p.on ? 1 : 0; p.mix = 1; }); paint(); } else wake();
+  }
+  function paint() {
+    g.clearRect(0, 0, W, H); const list = pegs.filter(p => p.a > .01);
+    list.forEach(p => { g.globalAlpha = p.a; g.drawImage(shade, p.x - D * .5, p.y - D * .34, D * 1.16, D * 1.16); });
+    list.forEach(p => { const near = Math.max(0, 1 - Math.hypot(p.x - mx, p.y - my) / 70), r = D * (.43 + near * .07) * (.6 + .4 * p.a), y = p.y - near * 3; g.globalAlpha = p.a; g.drawImage(ART[p.mix < 1 ? p.from : p.c], p.x - r, y - r, r * 2, r * 2); if (p.mix < 1) { g.globalAlpha = p.a * p.mix; g.drawImage(ART[p.c], p.x - r, y - r, r * 2, r * 2); } });
+    g.globalAlpha = 1;
+  }
+  function tick(n) {
+    const dt = Math.min(.032, (n - last) / 1000 || .016); last = n; let busy = mx > -1e3;
+    for (const p of pegs) { if (p.wait > 0) { p.wait -= dt; busy = true; continue; } const k = 150 - p.i % 9 * 6, c = 20; if (p.on) { p.vx += (k * (p.tx - p.x) - c * p.vx) * dt; p.vy += (k * (p.ty - p.y) - c * p.vy) * dt; p.x += p.vx * dt; p.y += p.vy * dt; } p.a += ((p.on ? 1 : 0) - p.a) * Math.min(1, dt * 11); p.mix = Math.min(1, p.mix + dt * 3.6); if (p.on && Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y) + Math.abs(p.vx) + Math.abs(p.vy) > .3 || p.mix < 1 || Math.abs((p.on ? 1 : 0) - p.a) > .01) busy = true; }
+    paint(); raf = busy && seen ? requestAnimationFrame(tick) : 0;
+  }
+  const wake = () => { if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  function update() {
+    const wk = st.wk = st.size <= 16 ? 6 : st.size <= 36 ? 7 : 8, m = MIX[st.pod]; let left = st.size;
+    st.rows = m.map(([t, k], i) => { const n = i === m.length - 1 ? left : Math.max(1, Math.round(st.size * k)); left -= n; return [t, n]; });
+    $('#wk').textContent = wk; $('#size-o').textContent = st.size + ' people'; $('#pl-d').textContent = ABOUT[st.pod]; size.style.setProperty('--p', (st.size - size.min) / (size.max - size.min) * 100 + '%');
+    $('#pl-sum').textContent = `${st.pod[0].toUpperCase() + st.pod.slice(1)} team of ${st.size} ${st.loc[0] === 'B' ? 'across both campuses' : 'in ' + st.loc}`;
+    [[0, 2], [1.5, wk - 1.5], [wk - 2, wk]].forEach(([a, b], i) => { const s = $$('#lanes span')[i].style; s.left = a / 8 * 100 + '%'; s.width = (b - a) / 8 * 100 + '%'; });
+    $$('.pl-w span').forEach((e, i) => e.classList.toggle('off', i >= wk));
+    cells.forEach((li, i) => { li.children[1].textContent = st.rows[i][1]; li.children[2].textContent = st.rows[i][0]; }); if (born || still) place();
+  }
+  const choose = (sel, key) => $$(sel).forEach(b => b.addEventListener('click', () => { st[key] = b.dataset[key]; $$(sel).forEach(x => x.setAttribute('aria-pressed', x === b)); update(); }));
+  choose('.pl-pod', 'pod'); choose('#loc button', 'loc'); size.addEventListener('input', () => { st.size = +size.value; update(); }); update();
+  new ResizeObserver(() => { if (born || still) place(); }).observe(cv);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) return; if (!born && e.intersectionRatio > .5) { place(); born = true; } wake(); }, { threshold: [0, .55] }).observe(cv);
+  cv.addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; wake(); }); cv.addEventListener('pointerleave', () => { mx = -1e4; wake(); });
+})();

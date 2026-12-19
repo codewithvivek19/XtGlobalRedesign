@@ -172,24 +172,19 @@
 <section class="gcc gx-cfg" id="configure" aria-labelledby="cfg-h">
   <div class="wrap sec">
     <div class="shead"><h2 id="cfg-h">Shape Your Pod <span class="soft">in Ten Seconds</span></h2><p class="lede">Pick a pod, a team size and a campus. The launch window and team mix update as you go, and you can take a one-page summary to your leadership.</p></div>
-    <div class="pods" role="group" aria-label="Pod type">
-      <button class="pod" data-pod="innovation" aria-pressed="false"><span class="ph"><span class="k">Pod 01</span><span class="rd"></span></span><span><h3>Innovation Pod</h3><p>Product engineers, data and AI specialists building what is new.</p></span></button>
-      <button class="pod" data-pod="operational" aria-pressed="false"><span class="ph"><span class="k">Pod 02</span><span class="rd"></span></span><span><h3>Operational Pod</h3><p>Run teams for applications, infrastructure and finance operations.</p></span></button>
-      <button class="pod" data-pod="hybrid" aria-pressed="true"><span class="ph"><span class="k">Pod 03</span><span class="rd"></span></span><span><h3>Hybrid Pod</h3><p>Build and run in one team, under one governance model.</p></span></button>
-    </div>
-    <div class="cfg">
-      <div class="cbox">
-        <p class="tag" style="color:#B7A6FF;margin-bottom:26px">Pod configurator</p>
-        <div class="fl2"><label for="size">Team size <output id="size-o">24 people</output></label><input type="range" id="size" min="8" max="60" step="2" value="24"></div>
-        <div class="fl2"><span class="lb">Campus</span><div class="seg2" id="loc"><button data-loc="Hyderabad" aria-pressed="false">Hyderabad</button><button data-loc="Visakhapatnam" aria-pressed="true">Visakhapatnam</button><button data-loc="Both Campuses" aria-pressed="false">Both</button></div></div>
-        <div class="fl2" style="margin:0"><span class="lb">What you control</span><p class="ctl">Roadmap, priorities and day-to-day direction. XTGlobal carries hiring, facilities, network, security and HR.</p></div>
+    <div class="pl" id="planner">
+      <div class="pl-c">
+        <div><p class="pl-k" id="pl-kt">Team</p><div class="pl-seg" role="group" aria-labelledby="pl-kt"><button type="button" class="pl-pod" data-pod="innovation" aria-pressed="false">Innovation</button><button type="button" class="pl-pod" data-pod="operational" aria-pressed="false">Operational</button><button type="button" class="pl-pod" data-pod="hybrid" aria-pressed="true">Hybrid</button></div><p class="pl-d" id="pl-d"></p></div>
+        <div><p class="pl-k"><label for="size">Team Size</label><output id="size-o" for="size">24 people</output></p><input type="range" id="size" min="8" max="60" step="2" value="24"><p class="pl-d">From 8 to 60 people. You set their priorities.</p></div>
+        <div><p class="pl-k" id="pl-kc">Campus</p><div class="pl-seg" id="loc" role="group" aria-labelledby="pl-kc"><button type="button" data-loc="Hyderabad" aria-pressed="false">Hyderabad</button><button type="button" data-loc="Visakhapatnam" aria-pressed="true">Visakhapatnam</button><button type="button" data-loc="Both Campuses" aria-pressed="false">Both</button></div><p class="pl-d">We carry hiring, facilities, network, security and HR.</p></div>
       </div>
-      <div class="cbox out">
-        <div class="otop"><div><p class="tag dim" style="margin-bottom:16px">Indicative launch</p><p class="wk"><span id="wk">7</span><small>weeks</small></p></div><span class="ok" style="font-family:var(--m);font-size:14px;background:var(--sky1);color:var(--sky7);border-radius:999px;padding:5px 12px" id="podname">Hybrid pod</span></div>
-        <div class="weeks"><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span><span>W6</span><span>W7</span><span>W8</span></div>
-        <div class="lanes" id="lanes"><div class="lane"><span class="bar">Blueprint</span></div><div class="lane"><span class="bar">Hire &amp; Build</span></div><div class="lane"><span class="bar">Go Live</span></div></div>
-        <div class="shape"><div class="dots" id="dots" aria-hidden="true"></div><div class="leg" id="leg"></div></div>
-        <div class="cft"><small>Indicative only. A solution architect confirms scope and timeline on a discovery call.</small><button class="btn b-ink" id="dl">One-Page Summary <span class="ad"><svg class="ar"><use href="#ar"/></svg></span></button></div>
+      <div class="pl-r">
+        <div class="pl-top">
+          <div class="pl-say"><p>Indicative launch</p><p class="pl-wk"><span id="wk">7</span> weeks</p><p id="pl-sum" aria-live="polite"></p></div>
+          <div class="pl-team"><canvas class="pl-cv" aria-hidden="true"></canvas><ul id="leg"></ul></div>
+        </div>
+        <div class="pl-time"><div class="pl-w" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><ol id="lanes"><li><span>Blueprint</span></li><li><span>Hire &amp; Build</span></li><li><span>Go Live</span></li></ol></div>
+        <div class="pl-f"><p>Indicative only. A solution architect confirms scope and timeline on a discovery call.</p><button class="btn b-ink" id="dl">One-Page Summary <span class="ad"><svg class="ar"><use href="#ar"/></svg></span></button></div>
       </div>
     </div>
     <div class="pp" id="pp" hidden>

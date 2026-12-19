@@ -95,14 +95,15 @@
 
   /* ---------- state ---------- */
   const STEPS = 4, BUILD = 2.9, push = new Float32Array(N), vel = new Float32Array(N), m4 = new T.Matrix4(), q = new T.Quaternion(), v1 = new T.Vector3(), v2 = new T.Vector3(), hit = new T.Vector3(), ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 0, 1), 0), AX = [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0)];
-  const ptr = { x: 0, y: 0, on: false }; let shown = 0, lastS = 0, moved = 0, yaw = 0, want = 0, drag = null, t0 = 0, last = 0, seen = true, met = false, shock = null, idle0 = 0;
+  const ptr = { x: 0, y: 0, on: false }; let shown = 0, pace = 0, lastS = 0, moved = 0, yaw = 0, want = 0, drag = null, t0 = 0, last = 0, seen = true, met = false, shock = null, idle0 = 0;
   function draw(now) {
     const t = now / 1000, dt = clamp(t - last, .001, .05); last = t; if (!t0) t0 = t;
     const track = open.getBoundingClientRect(), run = Math.max(1, track.height - innerHeight), s = still ? 0 : clamp(-track.top / run) * (STEPS + .25);
     if (Math.abs(s - lastS) > .0004) { moved = t; lastS = s; }
     // a scene changes quickly and then rests; letting go half way completes it
-    const seg = Math.min(STEPS - 1, Math.floor(s)); let goal = s >= STEPS ? STEPS : seg + ss(.12, .62, s - seg); const idle = t - moved > .22; if (idle) goal = Math.round(goal);
-    shown += (goal - shown) * (still ? 1 : 1 - Math.pow(idle ? .012 : .0002, dt)); if (Math.abs(goal - shown) < .0006) shown = goal;
+    const seg = Math.min(STEPS - 1, Math.floor(s)); let goal = s >= STEPS ? STEPS : seg + ss(.06, .84, s - seg); const idle = t - moved > .3; if (idle) goal = Math.round(goal);
+    // a critically damped spring: no jolt when scrolling starts or stops, and never faster than the eye can follow
+    if (still) shown = goal; else { const o = idle ? 4.6 : 8.5; pace = clamp(pace + (o * o * (goal - shown) - 2 * o * pace) * dt, -1.9, 1.9); shown = clamp(shown + pace * dt, 0, STEPS); if (Math.abs(goal - shown) < .0006 && Math.abs(pace) < .004) { shown = goal; pace = 0; } }
     // nobody has scrolled yet: every few seconds the pieces start to rebuild, then think better of it
     if (s > .03) met = true; if (t - t0 < BUILD || ptr.on && hit.x < 90 && Math.abs(hit.x) < F[0].w) idle0 = t;
     const w = (t - idle0) % 6.5 - 1.5, tease = !still && !met && shown < .02 && w > 0 && w < 2.2 ? .4 * Math.pow(Math.sin(w / 2.2 * Math.PI), 1.5) : 0, at = shown + tease;

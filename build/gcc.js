@@ -86,18 +86,7 @@ $$('.mix').forEach(el => { const m = MIX[el.dataset.mix];
   pick(0); })();
 
 /* ---------- configurator ---------- */
-const st = { pod: 'hybrid', size: 24, loc: 'Visakhapatnam' };
-const fill = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
-function cfg() { const wk = st.size <= 16 ? 6 : st.size <= 36 ? 7 : 8; $('#wk').textContent = wk; $('#size-o').textContent = st.size + ' people'; $('#podname').textContent = st.pod + ' pod';
-  const P = [[0, 2], [1.5, wk - 1.5], [wk - 2, wk]]; $$('#lanes .bar').forEach((b, i) => { b.style.left = P[i][0] / 8 * 100 + '%'; b.style.width = (P[i][1] - P[i][0]) / 8 * 100 + '%'; });
-  let left = st.size; const rows = MIX[st.pod].map((m, i, a) => { const n = i === a.length - 1 ? left : Math.max(1, Math.round(st.size * m[1])); if (i < a.length - 1) left -= n; return [m[0], n, m[2]]; });
-  $('#dots').innerHTML = rows.map(r => Array.from({ length: r[1] }, (_, j) => `<i style="--c:${r[2]};animation-delay:${j * 8}ms"></i>`).join('')).join('');
-  $('#leg').innerHTML = rows.map(r => `<div><span><i style="--c:${r[2]}"></i>${r[0]}</span><b style="font-weight:500">${r[1]}</b></div>`).join('') + `<div style="border:0"><span class="dim">Campus</span><b style="font-weight:500">${st.loc}</b></div>`;
-  st.wk = wk; st.rows = rows; fill($('#size')); }
-$$('.pod').forEach(b => b.onclick = () => { st.pod = b.dataset.pod; $$('.pod').forEach(x => x.setAttribute('aria-pressed', x === b)); cfg(); });
-$('#size').oninput = e => { st.size = +e.target.value; cfg(); };
-$$('#loc button').forEach(b => b.onclick = () => { st.loc = b.dataset.loc; $$('#loc button').forEach(x => x.setAttribute('aria-pressed', x === b)); cfg(); });
-cfg();
+const st = window.XTPod;
 
 /* ---------- engagement builder with progressive profiling ----------
    First visit: name and email. Returning visitor: greeted by name and asked for one new field. */
